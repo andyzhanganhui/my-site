@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巴西葡语卡片</title>
+<meta name="description" content="巴西葡萄牙语基础词汇与表达：间隔重复记忆卡片，带发音。">
+<style>
+  :root {
+    --bg: #f6f7f5; --fg: #1d2320; --muted: #66706b; --card: #ffffff; --line: #e2e6e3;
+    --soft: #eef3f0; --accent: #0b7a4b; --accent-fg: #ffffff; --bad: #b8433a; --learn: #a7d3bd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131715; --fg: #e8ece9; --muted: #9aa39e; --card: #1c211f; --line: #2c3330;
+      --soft: #232a27; --accent: #3fb37f; --accent-fg: #0b1410; --bad: #e0705f; --learn: #2f5c47;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 28px 16px 56px; }
+  h1 { font-size: 26px; margin: 0 0 2px; letter-spacing: .5px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  button {
+    font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 16px; cursor: pointer; transition: transform .05s, background .15s;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  button:hover { background: var(--soft); }
+  button:active { transform: scale(.98); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { filter: brightness(1.06); }
+  button.good { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  button.bad { color: var(--bad); border-color: var(--bad); font-weight: 600; }
+  button.link { background: none; border: none; color: var(--muted); padding: 6px 8px; }
+  button.link:hover { color: var(--fg); background: none; }
+  button.big { width: 100%; padding: 16px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  kbd { font: 12px ui-monospace, Consolas, monospace; opacity: .7; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .tile b { display: block; font-size: 22px; line-height: 1.3; }
+  .tile span { font-size: 12px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; padding: 8px 14px; background: var(--card); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+  .setting { margin-top: 22px; }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px 26px;
+    min-height: 260px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .card.flipped { cursor: default; }
+  .meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); gap: 8px; flex-wrap: wrap; }
+  .label { margin-top: 22px; font-size: 13px; color: var(--muted); letter-spacing: 1px; }
+  .text { font-size: 20px; margin-top: 6px; overflow-wrap: anywhere; }
+  .text.pt { font-size: 30px; font-weight: 600; line-height: 1.35; }
+  .card hr { border: none; border-top: 1px dashed var(--line); margin: 22px 0 0; }
+  .hint { margin-top: 26px; font-size: 13px; color: var(--muted); text-align: center; }
+  .tag { background: var(--soft); border-radius: 999px; padding: 1px 10px; font-size: 12px; }
+  .pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px; }
+  .pips i { width: 8px; height: 8px; border-radius: 2px; background: var(--line); display: block; }
+  .pips i.on { background: var(--accent); }
+
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  .actions button { flex: 1; }
+  .actions button.speak { flex: 0 0 auto; }
+  .center { text-align: center; }
+
+  .list button { width: 100%; text-align: left; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); margin: 4px 0 14px; }
+  .stack .m { background: var(--accent); }
+  .stack .l { background: var(--learn); }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; text-align: center; }
+  .boxes div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 0; }
+  .boxes b { display: block; font-size: 18px; }
+  .boxes span { font-size: 12px; color: var(--muted); }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    transition: opacity .2s, transform .2s; pointer-events: none; max-width: 90vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  footer { margin-top: 36px; font-size: 12px; color: var(--muted); text-align: center; }
+  @media (max-width: 420px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .text.pt { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// 卡片数据（与 pt_cards.py 一致）
+// ---------------------------------------------------------------------------
+const CARDS = [
+  // 一、问候与礼貌（巴西日常高频）
+  { id: 1, cat: "问候与礼貌", pt: "Olá / Oi", tts: "Oi", meaning: "你好（Oi 在巴西日常口语中最常用）" },
+  { id: 2, cat: "问候与礼貌", pt: "Bom dia", tts: "Bom dia", meaning: "早上好 (Good morning)" },
+  { id: 3, cat: "问候与礼貌", pt: "Boa tarde", tts: "Boa tarde", meaning: "下午好 (Good afternoon)" },
+  { id: 4, cat: "问候与礼貌", pt: "Boa noite", tts: "Boa noite", meaning: "晚上好 / 晚安 (Good evening / Good night)" },
+  { id: 5, cat: "问候与礼貌", pt: "Tudo bem? / Tudo bom?", tts: "Tudo bem?", meaning: "你好吗？一切都好吗？（巴西最经典寒暄，答 Tudo bem!）" },
+  { id: 6, cat: "问候与礼貌", pt: "Beleza? / Tranquilo?", tts: "Beleza?", meaning: "挺好吧？没问题？（巴西地道口语，常用于熟人或轻松场合）" },
+  { id: 7, cat: "问候与礼貌", pt: "Por favor", tts: "Por favor", meaning: "请 (Please)" },
+  { id: 8, cat: "问候与礼貌", pt: "Obrigado / Obrigada", tts: "Obrigado", meaning: "谢谢（男性说 Obrigado，女性说 Obrigada）" },
+  { id: 9, cat: "问候与礼貌", pt: "Muito obrigado / obrigada", tts: "Muito obrigado", meaning: "非常感谢" },
+  { id: 10, cat: "问候与礼貌", pt: "Desculpe / Foi mal", tts: "Desculpe", meaning: "抱歉 / 对不起（Foi mal 为巴西口语“不好意思/失误了”）" },
+  { id: 11, cat: "问候与礼貌", pt: "Com licença", tts: "Com licença", meaning: "借过一下 / 打扰一下（进门、挤过人群或向陌生人搭话常用）" },
+  { id: 12, cat: "问候与礼貌", pt: "Tchau / Até logo", tts: "Tchau", meaning: "再见 / 回头见（巴西日常告别高频词）" },
+
+  // 二、自我介绍与日常交流
+  { id: 13, cat: "自我介绍与交流", pt: "Como você se chama?", tts: "Como você se chama?", meaning: "你叫什么名字？（巴西最常用）" },
+  { id: 14, cat: "自我介绍与交流", pt: "Meu nome é...", tts: "Meu nome é Lucas", meaning: "我的名字是……" },
+  { id: 15, cat: "自我介绍与交流", pt: "Prazer em conhecer / Prazer", tts: "Prazer", meaning: "很高兴认识你（巴西口语常简说 Prazer!）" },
+  { id: 16, cat: "自我介绍与交流", pt: "De onde você é?", tts: "De onde você é?", meaning: "你来自哪里？" },
+  { id: 17, cat: "自我介绍与交流", pt: "Eu sou da China / do Brasil", tts: "Eu sou da China", meaning: "我来自中国 / 巴西（注意 da/do 的阴阳性搭配）" },
+  { id: 18, cat: "自我介绍与交流", pt: "Você fala inglês?", tts: "Você fala inglês?", meaning: "你会说英语吗？" },
+  { id: 19, cat: "自我介绍与交流", pt: "Eu não falo português bem", tts: "Eu não falo português bem", meaning: "我葡语说得不太好" },
+  { id: 20, cat: "自我介绍与交流", pt: "Eu não entendo", tts: "Eu não entendo", meaning: "我不明白 / 我听不懂" },
+  { id: 21, cat: "自我介绍与交流", pt: "Pode repetir, por favor?", tts: "Pode repetir, por favor?", meaning: "请问可以重复一遍吗？" },
+  { id: 22, cat: "自我介绍与交流", pt: "Preciso de ajuda", tts: "Preciso de ajuda", meaning: "我需要帮助" },
+
+  // 三、方位、场所与出行
+  { id: 23, cat: "方位与出行", pt: "Onde fica...?", tts: "Onde fica?", meaning: "……在哪里？" },
+  { id: 24, cat: "方位与出行", pt: "Onde fica o banheiro?", tts: "Onde fica o banheiro?", meaning: "洗手间在哪里？（巴西常说 banheiro）" },
+  { id: 25, cat: "方位与出行", pt: "Casa (a casa)", tts: "a casa", meaning: "房子 / 家（阴性名词）" },
+  { id: 26, cat: "方位与出行", pt: "Restaurante", tts: "Restaurante", meaning: "餐厅" },
+  { id: 27, cat: "方位与出行", pt: "Hotel", tts: "Hotel", meaning: "酒店" },
+  { id: 28, cat: "方位与出行", pt: "Banco", tts: "Banco", meaning: "银行" },
+  { id: 29, cat: "方位与出行", pt: "Estação / Metrô", tts: "Estação de metrô", meaning: "车站 / 地铁站" },
+  { id: 30, cat: "方位与出行", pt: "À direita / À esquerda / Reto", tts: "Vire à direita", meaning: "向右 / 向左 / 直走" },
+  { id: 31, cat: "方位与出行", pt: "Aqui / Ali", tts: "Aqui", meaning: "这里 / 那里" },
+  { id: 32, cat: "方位与出行", pt: "Quanto custa?", tts: "Quanto custa?", meaning: "多少钱？（购物、打车、点餐万能问价句）" },
+
+  // 四、餐饮与点餐（巴西生活高频）
+  { id: 33, cat: "餐饮与点餐", pt: "Água (com ou sem gás?)", tts: "Água sem gás", meaning: "水（有气/无气水：com gás / sem gás）" },
+  { id: 34, cat: "餐饮与点餐", pt: "Café", tts: "Café", meaning: "咖啡（巴西咖啡文化浓厚，日常高频）" },
+  { id: 35, cat: "餐饮与点餐", pt: "Pão", tts: "Pão", meaning: "面包（注意鼻元音 ã）" },
+  { id: 36, cat: "餐饮与点餐", pt: "Comida / Almoço / Jantar", tts: "Almoço", meaning: "食物 / 午餐 / 晚餐" },
+  { id: 37, cat: "餐饮与点餐", pt: "Eu quero..., por favor", tts: "Eu quero um café, por favor", meaning: "我想要……，请" },
+  { id: 38, cat: "餐饮与点餐", pt: "O cardápio / O menu, por favor", tts: "O cardápio, por favor", meaning: "请问可以看菜单吗？（巴西常用 cardápio）" },
+  { id: 39, cat: "餐饮与点餐", pt: "A conta, por favor", tts: "A conta, por favor", meaning: "请结账 / 买单" },
+  { id: 40, cat: "餐饮与点餐", pt: "Uma delícia! / Muito bom!", tts: "Uma delícia!", meaning: "太好吃了！/ 很好吃！" },
+
+  // 五、数字、时间与日常名词
+  { id: 41, cat: "数字与日常", pt: "Um, Dois, Três, Quatro, Cinco", tts: "Um, dois, três, quatro, cinco", meaning: "1, 2, 3, 4, 5（一、二、三、四、五）" },
+  { id: 42, cat: "数字与日常", pt: "Seis, Sete, Oito, Nove, Dez", tts: "Seis, sete, oito, nove, dez", meaning: "6, 7, 8, 9, 10（六、七、八、九、十）" },
+  { id: 43, cat: "数字与日常", pt: "Hoje / Amanhã / Ontem", tts: "Hoje", meaning: "今天 / 明天 / 昨天" },
+  { id: 44, cat: "数字与日常", pt: "Agora / Depois", tts: "Agora", meaning: "现在 / 以后、待会儿" },
+  { id: 45, cat: "数字与日常", pt: "Sim / Não", tts: "Sim, não", meaning: "是 / 不是（巴西口语常直接用动词回答问句）" },
+  { id: 46, cat: "数字与日常", pt: "Trabalho", tts: "Trabalho", meaning: "工作 / 上班" },
+  { id: 47, cat: "数字与日常", pt: "Escola", tts: "Escola", meaning: "学校" },
+  { id: 48, cat: "数字与日常", pt: "Amigo / Amiga", tts: "Amigo", meaning: "朋友（男用 amigo，女用 amiga）" },
+  { id: 49, cat: "数字与日常", pt: "Dinheiro / Cartão / Pix", tts: "Pix", meaning: "现金 / 刷卡 / Pix（巴西非常普及的即时支付方式）" },
+  { id: 50, cat: "数字与日常", pt: "Telefone / Internet / Wi-Fi", tts: "Wi-Fi", meaning: "电话 / 网络 / Wi-Fi" },
+
+  // 六、巴西葡语发音与语法提示
+  { id: 51, cat: "发音与语法提示", pt: "o livro / a casa", tts: "o livro, a casa", meaning: "词和冠词一起记：名词分阴阳性，记词时顺便记冠词 o / a" },
+  { id: 52, cat: "发音与语法提示", pt: "ã / õ / -m / -n", tts: "pão, bom", meaning: "鼻元音：带波浪号或后接 m/n 的元音通过鼻腔共鸣发出" },
+  { id: 53, cat: "发音与语法提示", pt: "R 开头或双 rr（如 rua, carro）", tts: "rua, carro", meaning: "巴西葡语词首 r 和双 rr 常发类似英语 h 或喉音/小舌音" },
+  { id: 54, cat: "发音与语法提示", pt: "T / D 遇 i（如 tia, dia）", tts: "tia, dia", meaning: "巴西多数地区 t 和 d 在 /i/ 前常读作类似“tch / dj”的擦塞音" },
+  { id: 55, cat: "发音与语法提示", pt: "Obrigado vs Obrigada", tts: "Obrigada", meaning: "词性匹配：表达感谢时根据说话人自身性别选 -o 或 -a" },
+];
+
+const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const CATS = [...new Set(CARDS.map(c => c.cat))];
+
+// 间隔重复（Leitner 盒子）：熟练度 0~5 对应下次复习间隔（天）
+const INTERVALS = [0, 1, 3, 7, 14, 30];
+const MAX_BOX = INTERVALS.length - 1;
+const MASTERED_BOX = 3;
+const NEW_CARDS_PER_DAY = 10;
+const STORE_KEY = "pt_cards_progress_v2";
+const DIR_KEY = "pt_cards_direction";
+const DIRECTIONS = { pt2zh: "葡→中", zh2pt: "中→葡", mix: "混合" };
+
+// ---------------------------------------------------------------------------
+// 日期
+// ---------------------------------------------------------------------------
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = () => ymd(new Date());
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
+function daysUntil(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  const now = new Date();
+  const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(y, m - 1, d) - base) / 86400000);
+}
+
+// ---------------------------------------------------------------------------
+// 进度（格式与 pt_cards.py 的 pt_progress.json 相同，可互相导入导出）
+// ---------------------------------------------------------------------------
+const emptyProgress = () => ({ version: 2, cards: {}, stats: { date: today(), reviewed: 0, new: 0 } });
+
+function normalizeProgress(data) {
+  const p = emptyProgress();
+  if (data && typeof data.cards === "object" && data.cards !== null) {
+    for (const [k, v] of Object.entries(data.cards)) {
+      const id = Number(k);
+      if (!BY_ID[id] || !v || !/^\d{4}-\d{2}-\d{2}$/.test(v.due)) continue;
+      p.cards[id] = { box: Math.max(0, Math.min(MAX_BOX, parseInt(v.box, 10) || 0)), due: v.due };
+    }
+    if (data.stats && data.stats.date === today()) {
+      p.stats.reviewed = Number(data.stats.reviewed) || 0;
+      p.stats.new = Number(data.stats.new) || 0;
+    }
+    return p;
+  }
+  if (data && Array.isArray(data.known_ids)) {      // 旧版 Python 进度
+    const due = addDays(INTERVALS[MASTERED_BOX]);
+    for (const x of data.known_ids) {
+      const id = Number(x);
+      if (BY_ID[id]) p.cards[id] = { box: MASTERED_BOX, due };
+    }
+    return p;
+  }
+  return null;
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const p = normalizeProgress(JSON.parse(raw)); if (p) return p; }
+  } catch (e) { /* 损坏或不可用时从空进度开始 */ }
+  return emptyProgress();
+}
+
+let prog = loadProgress();
+let direction = (() => { try { return DIRECTIONS[localStorage.getItem(DIR_KEY)] ? localStorage.getItem(DIR_KEY) : "pt2zh"; } catch (e) { return "pt2zh"; } })();
+
+function saveProgress() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(prog)); }
+  catch (e) { toast("进度保存失败：浏览器可能禁用了本地存储"); }
+}
+
+function rollDay() {
+  if (prog.stats.date !== today()) prog.stats = { date: today(), reviewed: 0, new: 0 };
+}
+const isNew = id => !(id in prog.cards);
+const boxOf = id => (prog.cards[id] ? prog.cards[id].box : 0);
+const isDue = id => !!prog.cards[id] && prog.cards[id].due <= today();
+const isMastered = id => boxOf(id) >= MASTERED_BOX;
+function newQuotaLeft() { rollDay(); return Math.max(0, NEW_CARDS_PER_DAY - prog.stats.new); }
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function todayQueue() {
+  const reviews = shuffle(CARDS.filter(c => isDue(c.id)));
+  const fresh = CARDS.filter(c => isNew(c.id)).slice(0, newQuotaLeft());
+  return reviews.concat(fresh);
+}
+
+function record(id, remembered) {
+  rollDay();
+  if (isNew(id)) prog.stats.new++;
+  prog.stats.reviewed++;
+  const box = remembered ? Math.min(boxOf(id) + 1, MAX_BOX) : 0;
+  prog.cards[id] = { box, due: addDays(INTERVALS[box]) };
+  saveProgress();
+}
+
+// ---------------------------------------------------------------------------
+// 发音（浏览器自带语音，优先巴西葡语 pt-BR）
+// ---------------------------------------------------------------------------
+const canSpeak = "speechSynthesis" in window;
+let voices = [];
+function loadVoices() { if (canSpeak) voices = speechSynthesis.getVoices(); }
+if (canSpeak) { loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
+function ptVoice() {
+  return voices.find(v => /^pt[-_]BR/i.test(v.lang)) || voices.find(v => /^pt/i.test(v.lang)) || null;
+}
+let warnedVoice = false;
+function speak(text) {
+  if (!canSpeak) { toast("这个浏览器不支持语音朗读"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "pt-BR";
+  u.rate = 0.9;
+  const v = ptVoice();
+  if (v) u.voice = v;
+  else if (!warnedVoice && voices.length) { warnedVoice = true; toast("没找到巴西葡语语音，发音可能不准"); }
+  speechSynthesis.speak(u);
+}
+
+// ---------------------------------------------------------------------------
+// 界面
+// ---------------------------------------------------------------------------
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+let view = "home";
+let session = null;
+let cur = null;
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function pips(box) {
+  let s = "";
+  for (let i = 0; i < MAX_BOX; i++) s += `<i class="${i < box ? "on" : ""}"></i>`;
+  return `<span class="pips" aria-label="熟练度 ${box}/${MAX_BOX}">${s}</span>`;
+}
+
+function renderHome() {
+  view = "home";
+  const due = CARDS.filter(c => isDue(c.id)).length;
+  const newAvail = Math.min(newQuotaLeft(), CARDS.filter(c => isNew(c.id)).length);
+  const mastered = CARDS.filter(c => isMastered(c.id)).length;
+  app.innerHTML = `
+    <h1>巴西葡语卡片</h1>
+    <div class="muted">基础词汇与表达 · 间隔重复 · 带发音</div>
+    <div class="tiles">
+      <div class="tile"><b>${due}</b><span>今日待复习</span></div>
+      <div class="tile"><b>${newAvail}</b><span>今日新卡</span></div>
+      <div class="tile"><b>${mastered}<small class="muted">/${CARDS.length}</small></b><span>已掌握</span></div>
+      <div class="tile"><b>${prog.stats.date === today() ? prog.stats.reviewed : 0}</b><span>今日已复习</span></div>
+    </div>
+    <button class="primary big" data-act="startDue"><span>今日复习</span><span>${due + newAvail} 张 →</span></button>
+    <div class="grid2">
+      <button data-act="startFree">自由练习</button>
+      <button data-act="cats">按分类练习</button>
+    </div>
+    <div class="setting row">
+      <span class="muted small">卡片方向</span>
+      <div class="seg" role="group" aria-label="卡片方向">
+        ${Object.entries(DIRECTIONS).map(([k, v]) =>
+          `<button data-act="dir" data-dir="${k}" aria-pressed="${k === direction}">${v}</button>`).join("")}
+      </div>
+    </div>
+    <div class="center" style="margin-top:18px"><button class="link" data-act="stats">进度与设置 →</button></div>
+    <footer>进度只保存在当前浏览器里，可在“进度与设置”中导出备份。</footer>`;
+}
+
+function renderCats() {
+  view = "cats";
+  app.innerHTML = `
+    <div class="bar"><button class="link" data-act="home">← 主页</button><span class="muted">按分类练习</span></div>
+    <div class="list">
+      ${CATS.map((cat, i) => {
+        const cards = CARDS.filter(c => c.cat === cat);
+        const m = cards.filter(c => isMastered(c.id)).length;
+        return `<button data-act="cat" data-i="${i}"><span>${esc(cat)}</span><span class="muted">${m}/${cards.length}</span></button>`;
+      }).join("")}
+    </div>`;
+}
+
+function renderStats() {
+  view = "stats";
+  const boxes = Array(MAX_BOX + 1).fill(0);
+  Object.values(prog.cards).forEach(r => boxes[r.box]++);
+  const newCount = CARDS.filter(c => isNew(c.id)).length;
+  const reviewedToday = prog.stats.date === today() ? prog.stats.reviewed : 0;
+  const newToday = prog.stats.date === today() ? prog.stats.new : 0;
+  const voiceInfo = !canSpeak ? "这个浏览器不支持语音朗读"
+    : (ptVoice() ? `朗读语音：${esc(ptVoice().name)}` : (voices.length ? "没找到葡语语音，会用默认语音朗读" : "语音列表加载中"));
+  app.innerHTML = `
+    <div class="bar"><button class="link" data-act="home">← 主页</button><span class="muted">进度与设置</span></div>
+    <h2>各分类进度</h2>
+    <div class="legend"><span><i style="background:var(--accent)"></i>已掌握</span><span><i style="background:var(--learn)"></i>学习中</span><span><i style="background:var(--line)"></i>未学</span></div>
+    ${CATS.map(cat => {
+      const cards = CARDS.filter(c => c.cat === cat);
+      const m = cards.filter(c => isMastered(c.id)).length;
+      const l = cards.filter(c => !isNew(c.id) && !isMastered(c.id)).length;
+      const pct = n => (n / cards.length * 100).toFixed(1) + "%";
+      return `<div class="row small"><span>${esc(cat)}</span><span class="muted">${m}/${cards.length}</span></div>
+        <div class="stack"><div class="m" style="width:${pct(m)}"></div><div class="l" style="width:${pct(l)}"></div></div>`;
+    }).join("")}
+    <h2>熟练度分布</h2>
+    <div class="boxes">${boxes.map((n, i) => `<div><b>${n}</b><span>${i} 级</span></div>`).join("")}</div>
+    <p class="muted small">未学新卡 ${newCount} 张 · 今日已复习 ${reviewedToday} 次，新学 ${newToday} 张<br>${voiceInfo}</p>
+    <h2>备份</h2>
+    <p class="muted small">进度文件与电脑上的 pt_cards.py 通用（pt_progress.json），可以互相导入。</p>
+    <div class="btns">
+      <button data-act="export">导出进度</button>
+      <button data-act="import">导入进度</button>
+      <button class="bad" data-act="reset">重置进度</button>
+    </div>`;
+}
+
+function renderDone(msg) {
+  view = "done";
+  session = null;
+  app.innerHTML = `
+    <div class="card center" style="cursor:default;display:flex;flex-direction:column;justify-content:center;gap:10px">
+      <div style="font-size:40px">🎉</div>
+      <div style="font-size:20px;font-weight:600">${esc(msg)}</div>
+      <div class="muted">今日已复习 ${prog.stats.reviewed} 次</div>
+    </div>
+    <div class="actions"><button class="primary" data-act="home">返回主页</button></div>`;
+}
+
+function statusHtml(id) {
+  if (isNew(id)) return `<span class="tag">新卡</span>`;
+  const d = daysUntil(prog.cards[id].due);
+  return `${pips(boxOf(id))}<span>下次：${d <= 0 ? "今天" : d + " 天后"}</span>`;
+}
+
+function renderCard() {
+  view = "card";
+  const c = cur.card;
+  const ptFront = cur.frontIsPt;
+  const info = session.mode === "due"
+    ? `今日进度 ${session.done}/${session.total} · 剩余 ${session.queue.length + 1}`
+    : `${esc(session.title)} · 本轮已练 ${session.count}`;
+  const front = ptFront ? c.pt : c.meaning;
+  const back = ptFront ? c.meaning : c.pt;
+  const showSpeak = ptFront || cur.flipped;
+  app.innerHTML = `
+    <div class="bar"><button class="link" data-act="home">← 主页</button><span class="muted">${info}</span></div>
+    <section class="card ${cur.flipped ? "flipped" : ""}" data-act="flip" aria-live="polite">
+      <div class="meta"><span>${esc(c.cat)}</span><span>${statusHtml(c.id)}</span></div>
+      <div class="label">${ptFront ? "葡语" : "中文 · 先说出葡语"}</div>
+      <div class="text ${ptFront ? "pt" : ""}">${esc(front)}</div>
+      ${cur.flipped
+        ? `<hr><div class="label">${ptFront ? "释义" : "葡语"}</div><div class="text ${ptFront ? "" : "pt"}">${esc(back)}</div>`
+        : `<div class="hint">点卡片或按空格翻面</div>`}
+    </section>
+    <div class="actions">
+      ${showSpeak ? `<button class="speak" data-act="speak" title="听发音 (R)">🔊<kbd>R</kbd></button>` : ""}
+      ${cur.flipped
+        ? `<button class="bad" data-act="a2">没记住<kbd>2</kbd></button><button class="good" data-act="a1">记住了<kbd>1</kbd></button>`
+        : `<button class="primary" data-act="flip">翻面<kbd>空格</kbd></button>`}
+    </div>
+    ${cur.flipped ? `<div class="center" style="margin-top:6px"><button class="link" data-act="skip">跳过 (N)</button></div>` : ""}`;
+}
+
+// ---------------------------------------------------------------------------
+// 练习流程
+// ---------------------------------------------------------------------------
+function startDue() {
+  const queue = todayQueue();
+  if (!queue.length) { renderDone("今天没有要复习的卡片了，明天再来！"); return; }
+  session = { mode: "due", queue, total: queue.length, done: 0 };
+  nextCard();
+}
+
+function startFree(pool, title) {
+  session = { mode: "free", pool, title, count: 0, lastId: null };
+  nextCard();
+}
+
+function nextCard() {
+  let card;
+  if (session.mode === "due") {
+    if (!session.queue.length) { renderDone(`今日复习完成！共 ${session.total} 张`); return; }
+    card = session.queue.shift();
+  } else {
+    // 熟练度越低权重越高，且不连续抽到同一张
+    let cands = session.pool.filter(c => c.id !== session.lastId);
+    if (!cands.length) cands = session.pool;
+    const weights = cands.map(c => MAX_BOX + 1 - boxOf(c.id));
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    card = cands[cands.length - 1];
+    for (let i = 0; i < cands.length; i++) { r -= weights[i]; if (r < 0) { card = cands[i]; break; } }
+    session.lastId = card.id;
+  }
+  cur = { card, frontIsPt: direction === "pt2zh" || (direction === "mix" && Math.random() < 0.5), flipped: false };
+  renderCard();
+}
+
+function flip() {
+  if (cur.flipped) return;
+  cur.flipped = true;
+  renderCard();
+  if (!cur.frontIsPt) speakCurrent();   // 中→葡：翻面后自动读出答案
+}
+
+function speakCurrent() { speak(cur.card.tts || cur.card.pt); }
+
+function answer(kind) {
+  if (!cur || !cur.flipped) return;
+  const card = cur.card;
+  if (session.mode === "due") {
+    if (kind === "1") { record(card.id, true); session.done++; }
+    else if (kind === "2") { record(card.id, false); session.queue.splice(Math.min(3, session.queue.length), 0, card); }
+    else session.queue.push(card);
+  } else if (kind !== "n") {
+    record(card.id, kind === "1");
+    session.count++;
+  }
+  nextCard();
+}
+
+function goHome() {
+  if (canSpeak) speechSynthesis.cancel();
+  session = null;
+  cur = null;
+  renderHome();
+}
+
+// ---------------------------------------------------------------------------
+// 导入 / 导出 / 重置
+// ---------------------------------------------------------------------------
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(prog, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pt_progress.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+const importInput = document.getElementById("importFile");
+importInput.addEventListener("change", () => {
+  const file = importInput.files[0];
+  importInput.value = "";
+  if (!file) return;
+  file.text().then(text => {
+    let p = null;
+    try { p = normalizeProgress(JSON.parse(text)); } catch (e) { /* 下面统一提示 */ }
+    if (!p) { toast("文件格式不对，导入失败"); return; }
+    if (!confirm(`导入后会覆盖当前进度（文件里有 ${Object.keys(p.cards).length} 张卡的记录）。继续吗？`)) return;
+    prog = p;
+    saveProgress();
+    renderStats();
+    toast("已导入进度");
+  });
+});
+
+function resetProgress() {
+  if (!confirm("确定要清空全部学习进度吗？此操作不能撤销。")) return;
+  prog = emptyProgress();
+  saveProgress();
+  renderStats();
+  toast("已重置进度");
+}
+
+// ---------------------------------------------------------------------------
+// 事件
+// ---------------------------------------------------------------------------
+app.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  switch (el.dataset.act) {
+    case "home": goHome(); break;
+    case "startDue": startDue(); break;
+    case "startFree": startFree(CARDS, "全部"); break;
+    case "cats": renderCats(); break;
+    case "cat": { const cat = CATS[Number(el.dataset.i)]; startFree(CARDS.filter(c => c.cat === cat), cat); break; }
+    case "stats": renderStats(); break;
+    case "dir":
+      direction = el.dataset.dir;
+      try { localStorage.setItem(DIR_KEY, direction); } catch (err) { /* ignore */ }
+      renderHome();
+      break;
+    case "flip": flip(); break;
+    case "speak": speakCurrent(); break;
+    case "a1": answer("1"); break;
+    case "a2": answer("2"); break;
+    case "skip": answer("n"); break;
+    case "export": exportProgress(); break;
+    case "import": importInput.click(); break;
+    case "reset": resetProgress(); break;
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (view !== "card") {
+    if (k === "escape" && view !== "home") goHome();
+    return;
+  }
+  if (k === " " || k === "enter") { e.preventDefault(); flip(); }
+  else if (k === "r" && (cur.frontIsPt || cur.flipped)) speakCurrent();
+  else if (k === "1" || k === "2" || k === "n") answer(k);
+  else if (k === "escape" || k === "m") goHome();
+});
+
+// 跨天后回到页面时刷新主页数字
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && view === "home") renderHome();
+});
+
+renderHome();
+</script>
+</body>
+</html>
