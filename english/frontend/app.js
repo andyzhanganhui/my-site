@@ -22,21 +22,61 @@ const render = (...nodes) => { $app.replaceChildren(...nodes.flat().filter(n => 
 const mins = sec => (sec > 0 && sec < 60 ? '不到1' : String(Math.round(sec / 60)));
 const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[’]/g, "'");
 
+// 发音：优先播放提前生成的音频包（微软神经网络美式语音，见 tools/gen_audio.py）；
+// 包里没有的词，或取不到音频时，退回手机自带语音。
 let voice = null;
 function pickVoice() {
   const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-  voice = vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
+  const us = vs.filter(v => /en[-_]US/i.test(v.lang));
+  voice = us.find(v => /google|natural|neural|enhanced|premium/i.test(v.name)) || us[0] || vs[0] || null;
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(text) {
+function ttsSpeak(text) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = voice ? voice.lang : 'en-GB';
+  u.lang = voice ? voice.lang : 'en-US';
   if (voice) u.voice = voice;
   u.rate = 0.85;
   speechSynthesis.speak(u);
 }
+// 与 tools/gen_audio.py 的 norm() 保持一致
+const audioKey = s => s.replace(/’/g, "'").trim().toLowerCase().replace(/\s+/g, ' ').replace(/^[.,!?;:"()[\]]+|[.,!?;:"()[\]]+$/g, '');
+let audioIndex = null;
+const audioUrls = new Map();
+const player = new Audio();
+function loadAudioIndex() {
+  if (!audioIndex) audioIndex = fetch('audio/index.json').then(r => (r.ok ? r.json() : { items: {} })).catch(() => ({ items: {} }));
+  return audioIndex;
+}
+async function clipUrl(key) {
+  if (audioUrls.has(key)) return audioUrls.get(key);
+  const idx = await loadAudioIndex();
+  const it = idx.items[key];
+  if (!it) return null;
+  const [off, len] = it;
+  const r = await fetch('audio/pack.bin', { headers: { Range: `bytes=${off}-${off + len - 1}` } });
+  if (!r.ok) return null;
+  let buf = await r.arrayBuffer();
+  if (r.status === 200) buf = buf.slice(off, off + len);   // 服务器不支持 Range 时会整包返回，自己截取
+  const url = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
+  audioUrls.set(key, url);
+  return url;
+}
+async function speak(text) {
+  try {
+    const url = await clipUrl(audioKey(text));
+    if (url) {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      player.pause();
+      player.src = url;
+      await player.play();
+      return;
+    }
+  } catch { /* 退回手机语音 */ }
+  ttsSpeak(text);
+}
+loadAudioIndex();
 const speakBtn = (text, label = '🔊 点我听') => h('button', { class: 'secondary speak', type: 'button', onclick: () => speak(text) }, label);
 
 // ---------- 会话与计时（服务端也会强制 600 秒） ----------
