@@ -340,7 +340,7 @@ async function parent() {
     h('div', { class: 'card' }, h('h2', {}, '阅读时点查过的词'), h('p', { class: 'small' }, r.lookups.map(l => `${l.token}×${l.times}`).join('、') || '—'),
       h('p', { class: 'muted small' }, `本周读完 ${r.passages_read} 篇短文。`)),
     h('div', { class: 'card' }, h('h2', {}, '写作'), h('p', {}, r.writing.pieces ? `写了 ${r.writing.pieces} 次，平均每分钟 ${r.writing.words_per_minute} 个词` : '本周还没写。')),
-    isOwner ? h('div', { class: 'card stack' }, h('h2', {}, '让家人一起看'), h('p', { class: 'muted small' }, '填对方用来登录的邮箱（也要加进 Cloudflare Access 的允许名单）。'),
+    (isOwner && !LOCAL) ? h('div', { class: 'card stack' }, h('h2', {}, '让家人一起看'), h('p', { class: 'muted small' }, '填对方用来登录的邮箱（也要加进 Cloudflare Access 的允许名单）。'),
       $inv, h('button', { class: 'secondary', onclick: async () => {
         try { await api(`/students/${sid}/guardians`, { method: 'POST', body: { email: $inv.value } }); $invMsg.replaceChildren(h('div', { class: 'ok' }, '已添加。')); }
         catch (e) { $invMsg.replaceChildren(h('div', { class: 'note' }, '没添加上：' + e.code)); }
